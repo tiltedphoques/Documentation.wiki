@@ -35,3 +35,52 @@ function OBJECT:OnActivate()
     self.NetRPCs.TestRpc(12, 24, "test")
 end
 ```
+
+## Special fields
+
+### Properties
+
+This is the only place where you should declare variables, everything outside of `Properties` will be removed from the object. Properties can be replicated or not, as you can see in the sample above a property can be declared directly with a value which is equivalent to `{ Default = value }`, the following fields are allowed : 
+
+* **Default**: Sets the default value when an object is created, the allowed types are number, string and boolean, anything else will not work for now.
+* **Replicates**: Set to **true** if you want the property to replicate on clients, otherwise every instance controls the value.
+* **OnRep**: Can be bound to a `function(self)` and will be called automatically when the property is updated.
+
+**Note**: A property has a static type, meaning if you set a number as a default, you can only set a number to the value.
+
+You access a property exactly the same way you declared it, for example if the declared type is
+```lua
+OBJECT.Properties = {
+   Test = { Default = 42, Replicates = true }
+}
+```
+It can be accessed like so
+```lua
+myInstance.Properties.Test = 54
+print(myInstance.Properties.Test) -- prints 54
+```
+
+### NetRPCs
+
+Remote Procedure Calls act as any function you would call in Lua except they are executed on the server first and then can be replicated to clients. When declaring a RPC you actually declare two functions `OnMaster` (required) and `OnProxy` (optional). `OnMaster` will execute on the server only and returns a boolean, if it returns true the `OnProxy` function will be called on all connected clients with the same parameters, if it returns false nothing more happens. 
+
+**Note**: The parameter types are limited to numbers, strings and booleans for now.
+
+You call a RPC exactly the same way you declared it, for example if the declared type is
+```lua
+OBJECT.NetRPCs= {
+   DisplaySomeValues = {
+        OnMaster = function(self, a, b, c) 
+            print("master received TestRpc(" .. a .. ", " .. b .. ", " .. c .. ")")
+            return true
+        end,
+        OnProxy = function(self, a, b, c) 
+            print("proxy received TestRpc(" .. a .. ", " .. b .. ", " .. c .. ")")
+        end
+    }
+}
+```
+It can be accessed like so
+```lua
+myInstance.NetRPCs.DisplaySomeValues(123, "hello", true)
+```
