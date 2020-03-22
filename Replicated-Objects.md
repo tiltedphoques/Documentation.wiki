@@ -84,3 +84,20 @@ It can be accessed like so
 ```lua
 myInstance.NetRPCs.DisplaySomeValues(123, "hello", true)
 ```
+
+### Callbacks
+
+Some member functions are special and will be called automatically : 
+```lua
+function OBJECT:OnActive()
+    -- Called when an instance comes alive, server only
+end
+
+function OBJECT:OnDeactive()
+    -- Called when an instance is destroyed, server only
+end
+
+function OBJECT:Tick(delta)
+    -- Called every frame with the delta time in seconds, server & client
+end
+```
